@@ -1,8 +1,23 @@
 import { GoogleGenAI } from "@google/genai";
 
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Ensure we have a fallback or handle missing key gracefully
+const apiKey = process.env.API_KEY || '';
+let ai: GoogleGenAI | null = null;
+
+if (apiKey) {
+  try {
+    ai = new GoogleGenAI({ apiKey });
+  } catch (e) {
+    console.error("Failed to initialize GoogleGenAI", e);
+  }
+}
 
 export const getAestheticAdvice = async (userQuery: string, history: string[] = []): Promise<string> => {
+  if (!ai) {
+    console.warn("API Key is missing or AI service not initialized.");
+    return "No momento nossa consultora virtual está indisponível. Por favor, verifique a configuração da API Key ou fale conosco pelo WhatsApp!";
+  }
+
   try {
     const model = 'gemini-3-flash-preview';
     
